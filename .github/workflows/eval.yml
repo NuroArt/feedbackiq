@@ -1,8 +1,8 @@
 name: eval
 
 # Why this is a separate workflow from ci.yml: it costs money and needs a real
-# API key, so it must not run on every push. It runs nightly, on demand, and on
-# a PR only when someone applies the `run-eval` label — which is the signal that
+# API key, so it must not run on every push. It runs on demand, and on a PR
+# only when someone applies the `run-eval` label — which is the signal that
 # the PR touched a prompt, the model, or the schema.
 on:
   # No nightly schedule: the eval needs an API key this public repo has not

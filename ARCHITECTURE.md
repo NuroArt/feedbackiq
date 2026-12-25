@@ -106,7 +106,7 @@ Label cardinality is deliberately bounded: `path` uses the route template from `
 
 Everything above makes the LLM stage *operationally* reliable — it won't crash, it won't emit malformed records, it won't lose a run. None of it says whether the classifications are any **good**, and nothing in a normal test suite can: `assert sentiment == "negative"` on a stochastic model is a flaky test waiting to happen.
 
-That's what `evals/` is for. 50 hand-labelled items, scored on four axes, gated in CI.
+That's what `evals/` is for. 50 labelled items, scored on four axes, gated in CI.
 
 ### Why these four metrics
 
@@ -142,7 +142,7 @@ A failing gate prints the confusion matrix, the three weakest classes with preci
 
 ### What runs where
 
-The scorers are pure functions over label lists — no I/O, no model, no config — so all 25 harness tests run in the free suite on every push. The paid run is a separate workflow: nightly, on demand, or on a PR carrying the `run-eval` label (the signal that a prompt, the model, or the schema changed). The harness job gates the paid job: if the scorer is broken, spending tokens is pointless.
+The scorers are pure functions over label lists — no I/O, no model, no config — so all 25 harness tests run in the free suite on every push. The paid run is a separate workflow: on demand, or on a PR carrying the `run-eval` label (the signal that a prompt, the model, or the schema changed). A nightly schedule is written but switched off until the repo has an API key secret. The harness job gates the paid job: if the scorer is broken, spending tokens is pointless.
 
 Baselines update only by explicit action. An auto-updating baseline ratchets downward in silence, which is strictly worse than having no baseline at all, because it looks like coverage.
 
