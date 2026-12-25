@@ -42,7 +42,7 @@ Runs end to end against live services.
 | GitHub | issues filed, matched and commented — idempotent across six theme re-wordings |
 | Slack | digests posted |
 | Tests | **111**, hermetic, environment-isolated |
-| CI/CD | test → scan → smoke → deploy, plus a nightly eval with a regression gate |
+| CI/CD | test → scan → smoke → deploy, plus an on-demand eval with a regression gate |
 
 Two honest caveats: the Dockerfile and Terraform were authored outside a Docker/AWS environment, so build and `terraform validate` before trusting them in CI; and 50 items at near-ceiling scores mostly demonstrates the set is not yet hard enough to discriminate between good models — it earns its keep when it grows from real production misclassifications.
 
@@ -127,7 +127,7 @@ tests/                111 tests, hermetic (env-isolated: exported app config
 infra/main.tf         ECS Fargate + ALB + Secrets Manager + alarms
 ops/prometheus.yml    local scrape config and starter alert rules
 .github/workflows/    ci.yml  test -> build+scan+smoke -> deploy
-                      eval.yml nightly golden-set eval with a regression gate
+                      eval.yml golden-set eval with a regression gate (manual or `run-eval` label)
 ```
 
 ## Commands
@@ -160,7 +160,7 @@ putting secrets in tracked files.
 
 `--repeats` is not optional for a real verdict: one pass of a stochastic model is a sample, not a score. Three passes give the spread that `regression_tolerance` is calibrated against, and `severity_mae` moves far more between runs (±0.14) than the accuracy metrics (±0.00), so it carries its own tolerance.
 
-The nightly workflow runs this against the real model, posts the table to the job summary, opens an issue tagged `eval-regression` on failure, and keeps 90 days of reports. On a PR, apply the **`run-eval`** label and the result is posted as a comment that updates in place. Baselines update only by explicit action — an auto-updating baseline ratchets downward in silence and defeats the point.
+The eval workflow runs this against the real model when started by hand or by the **`run-eval`** label on a PR. It posts the table to the job summary, keeps 90 days of reports, and on a PR posts the result as a comment that updates in place. The workflow is built to run nightly and open an issue tagged `eval-regression` when a run regresses, but that schedule is switched off for now: this public repo has no API key secret, and a job that fails every morning trains people to ignore red builds. Re-enable it in `eval.yml` once the `eval` environment holds a key. Baselines update only by explicit action — an auto-updating baseline ratchets downward in silence and defeats the point.
 
 See `evals/README.md` for the labelling rules and why specific adversarial items are in the set.
 
